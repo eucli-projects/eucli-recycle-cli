@@ -1,0 +1,13 @@
+{
+  "id": "eucli-recycle",
+  "name": "eucli-recycle",
+  "description": "Safe Windows command-line interface to the system Recycle Bin",
+  "versionSource": "Cargo.toml",
+  "package": {
+    "windowsExecutable": "eucli-recycle.exe",
+    "include": ["README.md", "SPEC.md"]
+  },
+  "verify": {
+    "versionArgs": ["--version"]
+  }
+}
