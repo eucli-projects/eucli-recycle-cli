@@ -1,3 +1,5 @@
+> 归属：[eucli-recycle 总入口](README.md)
+
 # eucli-recycle 实现规格说明
 
 > 这份文档是 `eucli-recycle` 的唯一权威规格。读它就能知道要做什么、为什么这么做、哪些做法被永久禁止、怎么验收。
