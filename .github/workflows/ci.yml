@@ -45,6 +45,8 @@ jobs:
         run: cargo clippy --lib --bins -- -D warnings
 
       - name: Run full Windows test suite
+        env:
+          EUCLI_RECYCLE_TEST_ROOT: ${{ runner.temp }}\eucli-recycle-test-sandboxes
         run: cargo test
 
       - name: Build release binary
