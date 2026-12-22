@@ -47,7 +47,7 @@ jobs:
       - name: Run full Windows test suite
         env:
           EUCLI_RECYCLE_TEST_ROOT: C:\eucli-recycle-ci-tmp
-        run: cargo test
+        run: cargo test --no-fail-fast
 
       - name: Build release binary
         run: cargo build --release --target x86_64-pc-windows-msvc
