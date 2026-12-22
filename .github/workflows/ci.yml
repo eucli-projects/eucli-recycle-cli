@@ -46,7 +46,7 @@ jobs:
 
       - name: Run full Windows test suite
         env:
-          EUCLI_RECYCLE_TEST_ROOT: ${{ runner.temp }}\eucli-recycle-test-sandboxes
+          EUCLI_RECYCLE_TEST_ROOT: C:\eucli-recycle-ci-tmp
         run: cargo test
 
       - name: Build release binary
