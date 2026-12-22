@@ -79,7 +79,11 @@ pub fn hidden_system_file(dir: &Path, name: &str) -> PathBuf {
     };
 
     let p = plain_file(dir, name, "hidden system content");
-    let wide: Vec<u16> = p.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+    let wide: Vec<u16> = p
+        .as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
     unsafe {
         SetFileAttributesW(
             PCWSTR(wide.as_ptr()),

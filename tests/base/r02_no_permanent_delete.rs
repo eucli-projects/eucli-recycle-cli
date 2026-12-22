@@ -20,7 +20,10 @@ fn long_path_dir_refused_and_left_intact_without_dialog() {
     assert_eq!(j["items"][0]["outcome"], "failed");
     assert_eq!(j["items"][0]["code"], "E_RECYCLE_REFUSED");
     assert!(top_dir.exists(), "R2 violation: top directory was deleted!");
-    assert!(leaf_ext.exists(), "R2 violation: deep leaf file was deleted!");
+    assert!(
+        leaf_ext.exists(),
+        "R2 violation: deep leaf file was deleted!"
+    );
 }
 
 #[test]
@@ -42,5 +45,8 @@ fn long_path_file_refused_and_left_intact() {
     let j = res.json();
     assert_eq!(j["items"][0]["outcome"], "failed");
     assert_eq!(j["items"][0]["code"], "E_RECYCLE_REFUSED");
-    assert!(leaf_ext.exists(), "R2 violation: long-path file was deleted!");
+    assert!(
+        leaf_ext.exists(),
+        "R2 violation: long-path file was deleted!"
+    );
 }

@@ -19,13 +19,8 @@ pub fn run_from_env() -> i32 {
     let parsed = match parse::parse_args(&args) {
         Ok(cmd) => cmd,
         Err(err) => {
-            let report = ActionReport::from_top_error(
-                &err.command,
-                started_at,
-                err.code,
-                err.message,
-                1,
-            );
+            let report =
+                ActionReport::from_top_error(&err.command, started_at, err.code, err.message, 1);
             let rendered = output::render_action(&report, err.format);
             write_utf8_stdout(&rendered);
             return report.exit_code;
@@ -34,10 +29,7 @@ pub fn run_from_env() -> i32 {
 
     match parsed {
         ParsedCommand::Version => {
-            write_utf8_stdout(&format!(
-                "eucli-recycle {}\n",
-                env!("CARGO_PKG_VERSION")
-            ));
+            write_utf8_stdout(&format!("eucli-recycle {}\n", env!("CARGO_PKG_VERSION")));
             0
         }
         ParsedCommand::Help(topic) => {

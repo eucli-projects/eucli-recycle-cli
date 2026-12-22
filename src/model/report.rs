@@ -76,7 +76,13 @@ impl ActionReport {
     }
 
     /// Top-level argument/config/platform error before per-item evaluation.
-    pub fn from_top_error(command: &str, started_at: String, code: ErrorCode, message: String, exit_code: i32) -> Self {
+    pub fn from_top_error(
+        command: &str,
+        started_at: String,
+        code: ErrorCode,
+        message: String,
+        exit_code: i32,
+    ) -> Self {
         Self {
             schema: 1,
             command: command.to_string(),
@@ -138,7 +144,12 @@ impl ListReport {
         }
     }
 
-    pub fn from_error(started_at: String, code: ErrorCode, message: String, exit_code: i32) -> Self {
+    pub fn from_error(
+        started_at: String,
+        code: ErrorCode,
+        message: String,
+        exit_code: i32,
+    ) -> Self {
         Self {
             schema: 1,
             command: "list".to_string(),

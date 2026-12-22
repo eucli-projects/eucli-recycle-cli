@@ -44,22 +44,33 @@ fn list_from_boundary_name_case_time_and_pagination_work_together() {
     );
     assert_eq!(l_from.exit_code, 0, "stdout={}", l_from.stdout);
     let j_from = l_from.json();
-    assert_eq!(j_from["summary"]["total"], 4, "proj_extra must not leak into --from proj");
+    assert_eq!(
+        j_from["summary"]["total"], 4,
+        "proj_extra must not leak into --from proj"
+    );
     assert_eq!(j_from["summary"]["returned"], 4);
 
     // 2. --name is case-sensitive and literal (no wildcards)
     let l_case = run_cli_with_timeout(
         &cwd,
-        &["list", "--from", &dir_a_s, "--name", "Case", "--format", "json"],
+        &[
+            "list", "--from", &dir_a_s, "--name", "Case", "--format", "json",
+        ],
         BIN_SCAN_TIMEOUT,
     );
     assert_eq!(l_case.exit_code, 0);
     let case_items = l_case.json()["items"].as_array().unwrap().clone();
-    assert_eq!(case_items.len(), 2, "only alpha_Case.txt and delta_Case.txt match `Case`");
+    assert_eq!(
+        case_items.len(),
+        2,
+        "only alpha_Case.txt and delta_Case.txt match `Case`"
+    );
 
     let l_wild = run_cli_with_timeout(
         &cwd,
-        &["list", "--from", &dir_a_s, "--name", "*.txt", "--format", "json"],
+        &[
+            "list", "--from", &dir_a_s, "--name", "*.txt", "--format", "json",
+        ],
         BIN_SCAN_TIMEOUT,
     );
     assert_eq!(l_wild.exit_code, 0);
@@ -72,7 +83,15 @@ fn list_from_boundary_name_case_time_and_pagination_work_together() {
     // 3. --after / --before time filtering
     let l_future = run_cli_with_timeout(
         &cwd,
-        &["list", "--from", &dir_a_s, "--after", "2099-01-01", "--format", "json"],
+        &[
+            "list",
+            "--from",
+            &dir_a_s,
+            "--after",
+            "2099-01-01",
+            "--format",
+            "json",
+        ],
         BIN_SCAN_TIMEOUT,
     );
     assert_eq!(l_future.exit_code, 0);
@@ -80,7 +99,15 @@ fn list_from_boundary_name_case_time_and_pagination_work_together() {
 
     let l_past = run_cli_with_timeout(
         &cwd,
-        &["list", "--from", &dir_a_s, "--before", "2000-01-01T00:00:00", "--format", "json"],
+        &[
+            "list",
+            "--from",
+            &dir_a_s,
+            "--before",
+            "2000-01-01T00:00:00",
+            "--format",
+            "json",
+        ],
         BIN_SCAN_TIMEOUT,
     );
     assert_eq!(l_past.exit_code, 0);
@@ -107,12 +134,16 @@ fn list_from_boundary_name_case_time_and_pagination_work_together() {
     // 4. Pagination: --limit 2 --offset 0 and --offset 2 cover all 4 items with no overlap
     let page1 = run_cli_with_timeout(
         &cwd,
-        &["list", "--from", &dir_a_s, "--limit", "2", "--offset", "0", "--format", "json"],
+        &[
+            "list", "--from", &dir_a_s, "--limit", "2", "--offset", "0", "--format", "json",
+        ],
         BIN_SCAN_TIMEOUT,
     );
     let page2 = run_cli_with_timeout(
         &cwd,
-        &["list", "--from", &dir_a_s, "--limit", "2", "--offset", "2", "--format", "json"],
+        &[
+            "list", "--from", &dir_a_s, "--limit", "2", "--offset", "2", "--format", "json",
+        ],
         BIN_SCAN_TIMEOUT,
     );
     assert_eq!(page1.exit_code, 0);
@@ -125,7 +156,12 @@ fn list_from_boundary_name_case_time_and_pagination_work_together() {
     assert_eq!(p2j["summary"]["returned"], 2);
 
     let mut seen: HashSet<String> = HashSet::new();
-    for it in p1j["items"].as_array().unwrap().iter().chain(p2j["items"].as_array().unwrap()) {
+    for it in p1j["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .chain(p2j["items"].as_array().unwrap())
+    {
         seen.insert(it["trash_id"].as_str().unwrap().to_string());
     }
     assert_eq!(seen.len(), 4, "two pages must be disjoint and complete");
@@ -136,7 +172,10 @@ fn list_rejects_invalid_filter_arguments_with_json_error() {
     let sb = Sandbox::new("s05_list_bad_args");
     let cwd = sb.work_dir();
 
-    let bad_from = run_cli(&cwd, &["list", "--from", r"relative\dir", "--format", "json"]);
+    let bad_from = run_cli(
+        &cwd,
+        &["list", "--from", r"relative\dir", "--format", "json"],
+    );
     assert_eq!(bad_from.exit_code, 1);
     assert_eq!(bad_from.json()["error"]["code"], "E_NOT_ABSOLUTE");
 

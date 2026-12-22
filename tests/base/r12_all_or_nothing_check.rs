@@ -15,7 +15,10 @@ fn single_invalid_target_blocks_entire_batch() {
     let a1 = sb.checked_arg(&f1);
     let a3 = sb.checked_arg(&f3);
 
-    let res = run_cli(&cwd, &["put", "--format", "json", &a1, "relative_bad.txt", &a3]);
+    let res = run_cli(
+        &cwd,
+        &["put", "--format", "json", &a1, "relative_bad.txt", &a3],
+    );
     assert_eq!(res.exit_code, 2, "stdout={}", res.stdout);
     let j = res.json();
     assert_eq!(j["items"].as_array().unwrap().len(), 3);
@@ -24,8 +27,14 @@ fn single_invalid_target_blocks_entire_batch() {
     assert_eq!(j["items"][1]["code"], "E_NOT_ABSOLUTE");
     assert_eq!(j["items"][2]["outcome"], "not_run");
 
-    assert!(f1.exists(), "R12 violation: first target must not be touched");
-    assert!(f3.exists(), "R12 violation: third target must not be touched");
+    assert!(
+        f1.exists(),
+        "R12 violation: first target must not be touched"
+    );
+    assert!(
+        f3.exists(),
+        "R12 violation: third target must not be touched"
+    );
 }
 
 #[test]

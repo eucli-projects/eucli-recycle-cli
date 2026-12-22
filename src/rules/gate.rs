@@ -56,13 +56,11 @@ pub fn evaluate_put_targets(
                         format!("与第 {} 个目标存在上下级包含关系", i),
                     ));
                 }
-            } else if is_strict_ancestor(&b.compare_key, &a.compare_key) {
-                if errors[i].is_none() {
-                    errors[i] = Some((
-                        ErrorCode::EOverlappingTarget,
-                        format!("与第 {} 个目标存在上下级包含关系", j),
-                    ));
-                }
+            } else if is_strict_ancestor(&b.compare_key, &a.compare_key) && errors[i].is_none() {
+                errors[i] = Some((
+                    ErrorCode::EOverlappingTarget,
+                    format!("与第 {} 个目标存在上下级包含关系", j),
+                ));
             }
         }
     }

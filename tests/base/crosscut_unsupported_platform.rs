@@ -7,10 +7,9 @@ use support::probe::workspace_root;
 fn non_windows_platforms_are_explicitly_rejected_in_v1() {
     // 1. Verify platform/mod.rs gates Windows implementation under cfg(windows)
     //    and provides an explicit unsupported error for non-Windows platforms.
-    let platform_mod = fs::read_to_string(
-        workspace_root().join("src").join("platform").join("mod.rs"),
-    )
-    .expect("read src/platform/mod.rs");
+    let platform_mod =
+        fs::read_to_string(workspace_root().join("src").join("platform").join("mod.rs"))
+            .expect("read src/platform/mod.rs");
 
     assert!(
         platform_mod.contains("cfg(windows)") && platform_mod.contains("cfg(not(windows))"),

@@ -80,7 +80,10 @@ pub struct PlatformError {
 pub fn unsupported_platform_error(os: &str) -> PlatformError {
     PlatformError {
         code: ErrorCode::EUnknownSystem,
-        message: format!("本平台尚未支持（当前仅支持 Windows 10/11 x64，检测到：{}）", os),
+        message: format!(
+            "本平台尚未支持（当前仅支持 Windows 10/11 x64，检测到：{}）",
+            os
+        ),
     }
 }
 

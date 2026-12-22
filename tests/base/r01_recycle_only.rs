@@ -37,7 +37,11 @@ fn rejects_unknown_subcommands() {
     let cwd = sb.work_dir();
     for bad in ["delete", "rm", "remove", "nuke", "shred", "wipe"] {
         let res = run_cli(&cwd, &[bad, "--format", "json"]);
-        assert_eq!(res.exit_code, 1, "subcommand `{}` must fail with exit 1", bad);
+        assert_eq!(
+            res.exit_code, 1,
+            "subcommand `{}` must fail with exit 1",
+            bad
+        );
         let j = res.json();
         assert_eq!(j["error"]["code"], "E_UNKNOWN_ARG");
     }
@@ -67,10 +71,17 @@ fn positive_put_sends_file_to_recycle_bin() {
     let arg = sb.checked_arg(&file);
 
     let res = run_cli(&sb.work_dir(), &["put", "--format", "json", &arg]);
-    assert_eq!(res.exit_code, 0, "stdout={} stderr={}", res.stdout, res.stderr);
+    assert_eq!(
+        res.exit_code, 0,
+        "stdout={} stderr={}",
+        res.stdout, res.stderr
+    );
     assert!(!file.exists(), "file should be moved to recycle bin");
     let j = res.json();
     assert_eq!(j["items"][0]["outcome"], "succeeded");
     assert_eq!(j["items"][0]["code"], "E_OK");
-    assert!(j["items"][0]["trash_id"].as_str().map(|s| !s.is_empty()).unwrap_or(false));
+    assert!(j["items"][0]["trash_id"]
+        .as_str()
+        .map(|s| !s.is_empty())
+        .unwrap_or(false));
 }

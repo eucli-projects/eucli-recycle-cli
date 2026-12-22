@@ -9,12 +9,14 @@ use windows::core::{GUID, PCWSTR};
 use windows::Win32::Foundation::{FILETIME, HWND, PROPERTYKEY, S_OK};
 use windows::Win32::Storage::FileSystem::FILE_ATTRIBUTE_DIRECTORY;
 use windows::Win32::System::Com::CoTaskMemFree;
-use windows::Win32::System::Variant::{VariantToFileTime, VariantToUInt32, VariantToUInt64, PSTF_UTC};
+use windows::Win32::System::Variant::{
+    VariantToFileTime, VariantToUInt32, VariantToUInt64, PSTF_UTC,
+};
 use windows::Win32::UI::Shell::Common::ITEMIDLIST;
 use windows::Win32::UI::Shell::{
-    FOLDERID_RecycleBinFolder, IShellFolder2, IShellItem, KF_FLAG_DEFAULT, SHCONTF_FOLDERS,
-    SHCONTF_INCLUDEHIDDEN, SHCONTF_NONFOLDERS, SHCreateItemWithParent, SHGetDesktopFolder,
-    SHGetKnownFolderIDList,
+    FOLDERID_RecycleBinFolder, IShellFolder2, IShellItem, SHCreateItemWithParent,
+    SHGetDesktopFolder, SHGetKnownFolderIDList, KF_FLAG_DEFAULT, SHCONTF_FOLDERS,
+    SHCONTF_INCLUDEHIDDEN, SHCONTF_NONFOLDERS,
 };
 
 const SCID_ORIGINAL_LOCATION: PROPERTYKEY = PROPERTYKEY {
@@ -319,7 +321,9 @@ pub fn enumerate_recycle_bin(filter: &ListFilter) -> Result<Vec<TrashEntry>, Pla
 
 /// Finds all Shell items inside Recycle Bin whose computed `trash_id` equals `target_id`.
 /// Used by `restore` to obtain the live `IShellItem` inside `FOLDERID_RecycleBinFolder`.
-pub fn find_shell_items_by_trash_id(target_id: &str) -> Result<Vec<(TrashEntry, IShellItem)>, PlatformError> {
+pub fn find_shell_items_by_trash_id(
+    target_id: &str,
+) -> Result<Vec<(TrashEntry, IShellItem)>, PlatformError> {
     let target_lower = target_id.to_ascii_lowercase();
     let rb_folder = open_recycle_bin_folder()?;
     let mut matches = Vec::new();
@@ -352,7 +356,9 @@ pub fn find_shell_items_by_trash_id(target_id: &str) -> Result<Vec<(TrashEntry, 
             for &pidl in &batch[..fetched as usize] {
                 if let Some(entry) = read_pidl_entry(&rb_folder, pidl) {
                     if entry.trash_id == target_lower {
-                        if let Ok(item) = SHCreateItemWithParent::<_, IShellItem>(None, &rb_folder, pidl) {
+                        if let Ok(item) =
+                            SHCreateItemWithParent::<_, IShellItem>(None, &rb_folder, pidl)
+                        {
                             matches.push((entry, item));
                         }
                     }

@@ -2,7 +2,9 @@ mod support;
 
 use eucli_recycle::model::error_code::ErrorCode;
 use eucli_recycle::model::outcome::{ItemOutcome, VerificationInfo};
-use eucli_recycle::platform::{PlatformError, RecycleBin, RecycleItemOutcome, ResolvedTarget, TrashEntry, ListFilter};
+use eucli_recycle::platform::{
+    ListFilter, PlatformError, RecycleBin, RecycleItemOutcome, ResolvedTarget, TrashEntry,
+};
 use support::data;
 use support::run::run_cli;
 use support::sandbox::Sandbox;
@@ -43,7 +45,9 @@ fn successful_put_returns_trash_id_verifiable_in_list() {
     let list_json = list_res.json();
     let items = list_json["items"].as_array().unwrap();
     assert!(
-        items.iter().any(|it| it["trash_id"].as_str() == Some(trash_id.as_str())),
+        items
+            .iter()
+            .any(|it| it["trash_id"].as_str() == Some(trash_id.as_str())),
         "trash_id `{}` from put must be found in list: {}",
         trash_id,
         list_res.stdout
@@ -88,16 +92,13 @@ fn failed_verification_must_report_unknown_and_exit_4_never_succeeded() {
     let f = data::plain_file(&dd, "ghost.txt", "data");
     let arg = sb.checked_arg(&f);
 
-    let report = eucli_recycle::run_put_with_bin(
-        &cwd,
-        &[arg],
-        false,
-        false,
-        None,
-        &UnverifiableMockBin,
-    );
+    let report =
+        eucli_recycle::run_put_with_bin(&cwd, &[arg], false, false, None, &UnverifiableMockBin);
 
-    assert_eq!(report.exit_code, 4, "unknown outcome must yield exit code 4");
+    assert_eq!(
+        report.exit_code, 4,
+        "unknown outcome must yield exit code 4"
+    );
     assert_eq!(report.summary.succeeded, 0);
     assert_eq!(report.summary.unknown, 1);
     assert_eq!(report.items[0].outcome.as_str(), "unknown");

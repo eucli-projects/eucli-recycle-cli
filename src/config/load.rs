@@ -2,7 +2,9 @@ use crate::model::error_code::ErrorCode;
 use crate::platform;
 use crate::rules::absolute::validate_and_normalize_path;
 use crate::rules::blacklist::Blacklist;
-use crate::rules::canonical::{is_root_key, is_same_key, is_strict_ancestor, os_path_to_compare_key};
+use crate::rules::canonical::{
+    is_root_key, is_same_key, is_strict_ancestor, os_path_to_compare_key,
+};
 use serde::Deserialize;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -41,7 +43,10 @@ pub struct ConfigError {
 
 /// Loads built-in hard protections (Section 6.2) combined with user config (Section 11).
 /// Always reads fresh from disk on every invocation with zero caching (R19).
-pub fn load_blacklist(cwd: &Path, explicit_config: Option<&Path>) -> Result<Blacklist, ConfigError> {
+pub fn load_blacklist(
+    cwd: &Path,
+    explicit_config: Option<&Path>,
+) -> Result<Blacklist, ConfigError> {
     let (builtin_self, builtin_tree) = builtin_hard_protections();
 
     let config_path: Option<PathBuf> = match explicit_config {
@@ -73,7 +78,12 @@ pub fn load_blacklist(cwd: &Path, explicit_config: Option<&Path>) -> Result<Blac
         Some(path) => parse_and_validate_config(&path)?,
     };
 
-    Ok(Blacklist::new(builtin_self, builtin_tree, user_self, user_tree))
+    Ok(Blacklist::new(
+        builtin_self,
+        builtin_tree,
+        user_self,
+        user_tree,
+    ))
 }
 
 fn parse_and_validate_config(path: &Path) -> Result<(Vec<String>, Vec<String>), ConfigError> {
@@ -109,7 +119,10 @@ fn parse_and_validate_config(path: &Path) -> Result<(Vec<String>, Vec<String>), 
                 message: format!("配置文件不允许填入盘符根 `{}`（已由硬保护覆盖）", p),
             });
         }
-        if self_keys.iter().any(|existing: &String| is_same_key(existing, &norm.compare_key)) {
+        if self_keys
+            .iter()
+            .any(|existing: &String| is_same_key(existing, &norm.compare_key))
+        {
             return Err(ConfigError {
                 code: ErrorCode::EConfigValue,
                 message: format!("protect.self 中存在重复路径：`{}`", p),
@@ -130,13 +143,19 @@ fn parse_and_validate_config(path: &Path) -> Result<(Vec<String>, Vec<String>), 
                 message: format!("配置文件不允许填入盘符根 `{}`（已由硬保护覆盖）", p),
             });
         }
-        if tree_keys.iter().any(|existing: &String| is_same_key(existing, &norm.compare_key)) {
+        if tree_keys
+            .iter()
+            .any(|existing: &String| is_same_key(existing, &norm.compare_key))
+        {
             return Err(ConfigError {
                 code: ErrorCode::EConfigValue,
                 message: format!("protect.tree 中存在重复路径：`{}`", p),
             });
         }
-        if self_keys.iter().any(|existing: &String| is_same_key(existing, &norm.compare_key)) {
+        if self_keys
+            .iter()
+            .any(|existing: &String| is_same_key(existing, &norm.compare_key))
+        {
             return Err(ConfigError {
                 code: ErrorCode::EConfigValue,
                 message: format!("protect.tree 与 protect.self 存在重复路径：`{}`", p),

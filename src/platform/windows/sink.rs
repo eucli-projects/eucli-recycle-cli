@@ -1,9 +1,9 @@
 use std::cell::RefCell;
-use windows::core::{implement, HRESULT, PCWSTR, PWSTR, Ref, Result};
+use windows::core::{implement, Ref, Result, HRESULT, PCWSTR, PWSTR};
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::UI::Shell::{
-    COPYENGINE_E_RECYCLE_FORCE_NUKE, IFileOperationProgressSink, IFileOperationProgressSink_Impl,
-    IShellItem, SIGDN_DESKTOPABSOLUTEPARSING, TSF_DELETE_RECYCLE_IF_POSSIBLE,
+    IFileOperationProgressSink, IFileOperationProgressSink_Impl, IShellItem,
+    COPYENGINE_E_RECYCLE_FORCE_NUKE, SIGDN_DESKTOPABSOLUTEPARSING, TSF_DELETE_RECYCLE_IF_POSSIBLE,
 };
 
 #[derive(Default, Debug, Clone)]

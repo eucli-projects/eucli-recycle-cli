@@ -36,7 +36,16 @@ fn failures_fail_honestly_without_silent_fallback() {
 
     // 1. Long path fails instead of falling back to permanent delete
     let (long_dir, leaf) = data::long_path(&dd, "r21_long");
-    let r1 = run_cli(&cwd, &["put", "--dir", "--format", "json", &sb.checked_arg(&long_dir)]);
+    let r1 = run_cli(
+        &cwd,
+        &[
+            "put",
+            "--dir",
+            "--format",
+            "json",
+            &sb.checked_arg(&long_dir),
+        ],
+    );
     assert_eq!(r1.exit_code, 3);
     assert_eq!(r1.json()["items"][0]["outcome"], "failed");
     assert!(leaf.exists());

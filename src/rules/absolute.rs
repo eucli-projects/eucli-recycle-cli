@@ -92,7 +92,7 @@ pub fn validate_and_normalize_path(input: &str) -> Result<NormalizedPath, (Error
     let rest = &input[3..];
 
     let mut clean_segments: Vec<&str> = Vec::new();
-    for raw_seg in rest.split(|c| c == '\\' || c == '/') {
+    for raw_seg in rest.split(['\\', '/']) {
         if raw_seg.is_empty() {
             // Accepted: duplicate separators and trailing separator are collapsed (5.1)
             continue;

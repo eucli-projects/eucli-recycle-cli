@@ -26,10 +26,20 @@ fn relative_config_path_resolves_against_cwd_and_blocks_protected_restore() {
     // 1. Recycle before protection is added (using relative --config)
     let put = run_cli(
         &cwd,
-        &["put", "--config", r".\local_rules.toml", "--format", "json", &doc_arg],
+        &[
+            "put",
+            "--config",
+            r".\local_rules.toml",
+            "--format",
+            "json",
+            &doc_arg,
+        ],
     );
     assert_eq!(put.exit_code, 0, "stdout={}", put.stdout);
-    let tid = put.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let tid = put.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
     assert!(!doc.exists());
 
     // 2. Add `vault` to protect.tree -> restore must be blocked (Section 8)
@@ -41,19 +51,36 @@ fn relative_config_path_resolves_against_cwd_and_blocks_protected_restore() {
 
     let rest_blocked = run_cli_with_timeout(
         &cwd,
-        &["restore", "--config", r".\local_rules.toml", "--format", "json", &tid],
+        &[
+            "restore",
+            "--config",
+            r".\local_rules.toml",
+            "--format",
+            "json",
+            &tid,
+        ],
         BIN_SCAN_TIMEOUT,
     );
     assert_eq!(rest_blocked.exit_code, 2, "stdout={}", rest_blocked.stdout);
     assert_eq!(rest_blocked.json()["items"][0]["outcome"], "blocked");
-    assert_eq!(rest_blocked.json()["items"][0]["code"], "E_PROTECTED_PARENT");
+    assert_eq!(
+        rest_blocked.json()["items"][0]["code"],
+        "E_PROTECTED_PARENT"
+    );
     assert!(!doc.exists(), "protected restore must not write file back");
 
     // 3. Remove protection -> restore succeeds immediately on next call (R19)
     fs::write(&cfg_path, "schema = 1\n").unwrap();
     let rest_ok = run_cli_with_timeout(
         &cwd,
-        &["restore", "--config", r".\local_rules.toml", "--format", "json", &tid],
+        &[
+            "restore",
+            "--config",
+            r".\local_rules.toml",
+            "--format",
+            "json",
+            &tid,
+        ],
         BIN_SCAN_TIMEOUT,
     );
     assert_eq!(rest_ok.exit_code, 0, "stdout={}", rest_ok.stdout);
@@ -79,7 +106,15 @@ fn protect_self_allows_child_put_and_restore_while_blocking_dir_itself() {
     // Dir itself blocked
     let r_dir = run_cli(
         &cwd,
-        &["put", "--dir", "--config", &cfg_s, "--format", "json", &sb.checked_arg(&self_dir)],
+        &[
+            "put",
+            "--dir",
+            "--config",
+            &cfg_s,
+            "--format",
+            "json",
+            &sb.checked_arg(&self_dir),
+        ],
     );
     assert_eq!(r_dir.exit_code, 2);
     assert_eq!(r_dir.json()["items"][0]["code"], "E_BLACKLIST_SELF");
@@ -87,10 +122,20 @@ fn protect_self_allows_child_put_and_restore_while_blocking_dir_itself() {
     // Child put allowed
     let r_put = run_cli(
         &cwd,
-        &["put", "--config", &cfg_s, "--format", "json", &sb.checked_arg(&child)],
+        &[
+            "put",
+            "--config",
+            &cfg_s,
+            "--format",
+            "json",
+            &sb.checked_arg(&child),
+        ],
     );
     assert_eq!(r_put.exit_code, 0, "stdout={}", r_put.stdout);
-    let tid = r_put.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let tid = r_put.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
 
     // Child restore back into protect.self dir also allowed
     let r_rest = run_cli_with_timeout(
