@@ -44,6 +44,18 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --lib --bins -- -D warnings
 
+      - name: Probe Windows Server Recycle Bin state
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "C:\eucli-recycle-ci-tmp" | Out-Null
+          Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume\*" -ErrorAction SilentlyContinue | Format-List
+          Get-ChildItem -Force "C:\`$Recycle.Bin" -ErrorAction SilentlyContinue | Format-Table Name, Attributes
+          cargo build --bin eucli-recycle
+          Set-Content -Path "C:\eucli-recycle-ci-tmp\probe.txt" -Value "probe"
+          & target\debug\eucli-recycle.exe put --format json "C:\eucli-recycle-ci-tmp\probe.txt" ; echo "PUT_EXIT=$LASTEXITCODE"
+          & target\debug\eucli-recycle.exe list --format json ; echo "LIST_EXIT=$LASTEXITCODE"
+          Get-ChildItem -Force -Recurse "C:\`$Recycle.Bin" -ErrorAction SilentlyContinue | Select-Object FullName
+
       - name: Run full Windows test suite
         env:
           EUCLI_RECYCLE_TEST_ROOT: C:\eucli-recycle-ci-tmp
