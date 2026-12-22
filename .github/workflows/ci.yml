@@ -22,9 +22,7 @@ concurrency:
 jobs:
   windows-x86_64:
     name: windows-x86_64
-    # Pin windows-2022 so classic MAX_PATH=260 Recycle Bin refusal rules (R2/R4/R21/S2/S8)
-    # are exercised faithfully without Server 2025 LongPathsEnabled behavior changes.
-    runs-on: windows-2022
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

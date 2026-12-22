@@ -99,13 +99,15 @@ pub fn hidden_system_file(dir: &Path, name: &str) -> PathBuf {
     plain_file(dir, name, "hidden system content")
 }
 
-/// Creates a directory under `dir` containing a nested path whose total length exceeds 260 characters.
+/// Creates a directory under `dir` containing a nested path whose total length exceeds 260 characters
+/// even after Windows 8.3 short-name collapsing (e.g. on C:\ volumes where 8dot3name is enabled).
 /// Returns `(top_dir, leaf_file_extended_path)`.
 pub fn long_path(dir: &Path, name: &str) -> (PathBuf, PathBuf) {
     let top = dir.join(name);
     let mut extended = PathBuf::from(format!(r"\\?\{}", top.display()));
-    for i in 0..9 {
-        extended.push(format!("seg_{:02}_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", i));
+    // 35 nested segments guarantee >260 chars even if every segment collapses to 8.3 ("SEG_XX~1\").
+    for i in 0..35 {
+        extended.push(format!("seg_{:02}_aa", i));
     }
     fs::create_dir_all(&extended).expect("create long_path dir");
     let leaf = extended.join("leaf_file.txt");
