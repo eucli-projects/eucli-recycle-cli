@@ -22,7 +22,9 @@ concurrency:
 jobs:
   windows-x86_64:
     name: windows-x86_64
-    runs-on: windows-latest
+    # Pin windows-2022 so classic MAX_PATH=260 Recycle Bin refusal rules (R2/R4/R21/S2/S8)
+    # are exercised faithfully without Server 2025 LongPathsEnabled behavior changes.
+    runs-on: windows-2022
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -47,7 +49,7 @@ jobs:
       - name: Run full Windows test suite
         env:
           EUCLI_RECYCLE_TEST_ROOT: C:\eucli-recycle-ci-tmp
-        run: cargo test --no-fail-fast
+        run: cargo test
 
       - name: Build release binary
         run: cargo build --release --target x86_64-pc-windows-msvc
