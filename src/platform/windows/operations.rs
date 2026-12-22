@@ -5,7 +5,9 @@ use crate::platform::windows::enumerate::{
 };
 use crate::platform::windows::sink::RecycleProgressSink;
 use crate::platform::windows::volume::{path_exists_no_follow, probe_target, to_wide_null};
-use crate::platform::{RecycleItemOutcome, ResolvedTarget, TargetProbeResult, TargetSnapshot, TrashEntry};
+use crate::platform::{
+    RecycleItemOutcome, ResolvedTarget, TargetProbeResult, TargetSnapshot, TrashEntry,
+};
 use chrono::Local;
 use windows::core::{HRESULT, PCWSTR};
 use windows::Win32::Foundation::{E_ABORT, E_ACCESSDENIED, RPC_E_CHANGED_MODE};
@@ -13,15 +15,15 @@ use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, COINIT_APARTMENTTHREADED,
 };
 use windows::Win32::UI::Shell::{
-    FileOperation, COPYENGINE_E_ACCESSDENIED_READONLY, COPYENGINE_E_ACCESS_DENIED_DEST,
-    COPYENGINE_E_ACCESS_DENIED_SRC, COPYENGINE_E_CANCELLED, COPYENGINE_E_PATH_TOO_DEEP_DEST,
-    COPYENGINE_E_PATH_TOO_DEEP_SRC, COPYENGINE_E_RECYCLE_BIN_NOT_FOUND,
-    COPYENGINE_E_RECYCLE_FORCE_NUKE, COPYENGINE_E_RECYCLE_PATH_TOO_LONG,
-    COPYENGINE_E_RECYCLE_SIZE_TOO_BIG, COPYENGINE_E_RECYCLE_UNKNOWN_ERROR,
-    COPYENGINE_E_REQUIRES_ELEVATION, COPYENGINE_E_SHARING_VIOLATION_DEST,
-    COPYENGINE_E_SHARING_VIOLATION_SRC, COPYENGINE_E_USER_CANCELLED, FOFX_RECYCLEONDELETE,
-    FOF_ALLOWUNDO, FOF_NO_UI, IFileOperation, IFileOperationProgressSink, IShellItem,
-    SHCreateItemFromParsingName,
+    FileOperation, IFileOperation, IFileOperationProgressSink, IShellItem,
+    SHCreateItemFromParsingName, COPYENGINE_E_ACCESSDENIED_READONLY,
+    COPYENGINE_E_ACCESS_DENIED_DEST, COPYENGINE_E_ACCESS_DENIED_SRC, COPYENGINE_E_CANCELLED,
+    COPYENGINE_E_PATH_TOO_DEEP_DEST, COPYENGINE_E_PATH_TOO_DEEP_SRC,
+    COPYENGINE_E_RECYCLE_BIN_NOT_FOUND, COPYENGINE_E_RECYCLE_FORCE_NUKE,
+    COPYENGINE_E_RECYCLE_PATH_TOO_LONG, COPYENGINE_E_RECYCLE_SIZE_TOO_BIG,
+    COPYENGINE_E_RECYCLE_UNKNOWN_ERROR, COPYENGINE_E_REQUIRES_ELEVATION,
+    COPYENGINE_E_SHARING_VIOLATION_DEST, COPYENGINE_E_SHARING_VIOLATION_SRC,
+    COPYENGINE_E_USER_CANCELLED, FOFX_RECYCLEONDELETE, FOF_ALLOWUNDO, FOF_NO_UI,
 };
 
 pub struct ComGuard {
@@ -33,9 +35,13 @@ impl ComGuard {
         unsafe {
             let hr = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             if hr.is_ok() {
-                Ok(Self { should_uninit: true })
+                Ok(Self {
+                    should_uninit: true,
+                })
             } else if hr == RPC_E_CHANGED_MODE {
-                Ok(Self { should_uninit: false })
+                Ok(Self {
+                    should_uninit: false,
+                })
             } else {
                 Err(hr)
             }
@@ -86,11 +92,15 @@ fn classify_delete_hresult(hr: HRESULT, blocked_permanent: bool) -> (ErrorCode, 
     if hr == COPYENGINE_E_RECYCLE_PATH_TOO_LONG
         || hr == COPYENGINE_E_PATH_TOO_DEEP_SRC
         || hr == COPYENGINE_E_PATH_TOO_DEEP_DEST
-        || raw == 0x800700CE // ERROR_FILENAME_EXCED_RANGE
+        || raw == 0x800700CE
+    // ERROR_FILENAME_EXCED_RANGE
     {
         return (
             ErrorCode::ERecycleRefused,
-            format!("路径过长或层级过深，回收站拒绝接收（文件仍在原处，0x{:08X}）", raw),
+            format!(
+                "路径过长或层级过深，回收站拒绝接收（文件仍在原处，0x{:08X}）",
+                raw
+            ),
         );
     }
     if hr == COPYENGINE_E_RECYCLE_SIZE_TOO_BIG {
@@ -111,7 +121,8 @@ fn classify_delete_hresult(hr: HRESULT, blocked_permanent: bool) -> (ErrorCode, 
     if hr == COPYENGINE_E_SHARING_VIOLATION_SRC
         || hr == COPYENGINE_E_SHARING_VIOLATION_DEST
         || raw == 0x80070020 // ERROR_SHARING_VIOLATION
-        || raw == 0x80070021 // ERROR_LOCK_VIOLATION
+        || raw == 0x80070021
+    // ERROR_LOCK_VIOLATION
     {
         return (
             ErrorCode::EInUse,
@@ -469,7 +480,11 @@ pub fn restore_single(entry: &TrashEntry) -> RecycleItemOutcome {
         (perform_res, state)
     };
 
-    let move_failed_hr = sink_state.post_move_hrs.iter().copied().find(|hr| hr.is_err());
+    let move_failed_hr = sink_state
+        .post_move_hrs
+        .iter()
+        .copied()
+        .find(|hr| hr.is_err());
 
     if move_failed_hr.is_some() || perform_res.is_err() {
         let hr = move_failed_hr
@@ -488,9 +503,7 @@ pub fn restore_single(entry: &TrashEntry) -> RecycleItemOutcome {
                     path_exists_no_follow(&entry.original_path),
                     Ok(true)
                 )),
-                absent_in_bin: Some(
-                    !is_trash_id_present_in_bin(&entry.trash_id).unwrap_or(true),
-                ),
+                absent_in_bin: Some(!is_trash_id_present_in_bin(&entry.trash_id).unwrap_or(true)),
             }),
         };
     }

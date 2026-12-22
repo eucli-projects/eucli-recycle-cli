@@ -23,7 +23,10 @@ fn blocks_builtin_hard_protections() {
     }
 
     // Descendant of tree-protected system dir -> E_PROTECTED_PARENT
-    let r_sub = run_cli(&cwd, &["put", "--dir", "--format", "json", r"C:\Windows\System32"]);
+    let r_sub = run_cli(
+        &cwd,
+        &["put", "--dir", "--format", "json", r"C:\Windows\System32"],
+    );
     assert_eq!(r_sub.exit_code, 2);
     assert_eq!(r_sub.json()["items"][0]["code"], "E_PROTECTED_PARENT");
 
@@ -57,7 +60,15 @@ fn enforces_self_and_tree_config_blacklist_and_containment() {
     // Exact hit on protect.self -> E_BLACKLIST_SELF
     let r1 = run_cli(
         &cwd,
-        &["put", "--dir", "--config", &cfg_s, "--format", "json", &sb.checked_arg(&self_dir)],
+        &[
+            "put",
+            "--dir",
+            "--config",
+            &cfg_s,
+            "--format",
+            "json",
+            &sb.checked_arg(&self_dir),
+        ],
     );
     assert_eq!(r1.exit_code, 2);
     assert_eq!(r1.json()["items"][0]["code"], "E_BLACKLIST_SELF");
@@ -65,7 +76,14 @@ fn enforces_self_and_tree_config_blacklist_and_containment() {
     // Child inside protect.self -> ALLOWED
     let r2 = run_cli(
         &cwd,
-        &["put", "--config", &cfg_s, "--format", "json", &sb.checked_arg(&self_child)],
+        &[
+            "put",
+            "--config",
+            &cfg_s,
+            "--format",
+            "json",
+            &sb.checked_arg(&self_child),
+        ],
     );
     assert_eq!(r2.exit_code, 0, "stdout={}", r2.stdout);
     assert!(!self_child.exists());
@@ -73,7 +91,15 @@ fn enforces_self_and_tree_config_blacklist_and_containment() {
     // Exact hit on protect.tree -> E_BLACKLIST_TREE
     let r3 = run_cli(
         &cwd,
-        &["put", "--dir", "--config", &cfg_s, "--format", "json", &sb.checked_arg(&tree_dir)],
+        &[
+            "put",
+            "--dir",
+            "--config",
+            &cfg_s,
+            "--format",
+            "json",
+            &sb.checked_arg(&tree_dir),
+        ],
     );
     assert_eq!(r3.exit_code, 2);
     assert_eq!(r3.json()["items"][0]["code"], "E_BLACKLIST_TREE");
@@ -81,7 +107,14 @@ fn enforces_self_and_tree_config_blacklist_and_containment() {
     // Child inside protect.tree -> E_PROTECTED_PARENT
     let r4 = run_cli(
         &cwd,
-        &["put", "--config", &cfg_s, "--format", "json", &sb.checked_arg(&tree_child)],
+        &[
+            "put",
+            "--config",
+            &cfg_s,
+            "--format",
+            "json",
+            &sb.checked_arg(&tree_child),
+        ],
     );
     assert_eq!(r4.exit_code, 2);
     assert_eq!(r4.json()["items"][0]["code"], "E_PROTECTED_PARENT");
@@ -90,7 +123,15 @@ fn enforces_self_and_tree_config_blacklist_and_containment() {
     // Ancestor containing protected object -> E_PROTECTED_PARENT
     let r5 = run_cli(
         &cwd,
-        &["put", "--dir", "--config", &cfg_s, "--format", "json", &sb.checked_arg(&tree_parent)],
+        &[
+            "put",
+            "--dir",
+            "--config",
+            &cfg_s,
+            "--format",
+            "json",
+            &sb.checked_arg(&tree_parent),
+        ],
     );
     assert_eq!(r5.exit_code, 2);
     assert_eq!(r5.json()["items"][0]["code"], "E_PROTECTED_PARENT");
@@ -109,7 +150,13 @@ fn blocks_cwd_and_ancestors_but_allows_siblings_and_children() {
     // CWD itself -> E_CWD_ITSELF
     let r_self = run_cli(
         &current,
-        &["put", "--dir", "--format", "json", &sb.checked_arg(&current)],
+        &[
+            "put",
+            "--dir",
+            "--format",
+            "json",
+            &sb.checked_arg(&current),
+        ],
     );
     assert_eq!(r_self.exit_code, 2);
     assert_eq!(r_self.json()["items"][0]["code"], "E_CWD_ITSELF");
@@ -127,7 +174,13 @@ fn blocks_cwd_and_ancestors_but_allows_siblings_and_children() {
     // Sibling -> ALLOWED
     let r_sib = run_cli(
         &current,
-        &["put", "--dir", "--format", "json", &sb.checked_arg(&sibling)],
+        &[
+            "put",
+            "--dir",
+            "--format",
+            "json",
+            &sb.checked_arg(&sibling),
+        ],
     );
     assert_eq!(r_sib.exit_code, 0, "stdout={}", r_sib.stdout);
     assert!(!sibling.exists());

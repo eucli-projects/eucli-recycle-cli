@@ -16,7 +16,10 @@ fn directory_without_dir_flag_is_blocked() {
     assert_eq!(j["items"][0]["outcome"], "blocked");
     assert_eq!(j["items"][0]["code"], "E_NEEDS_DIR_FLAG");
     assert!(
-        j["items"][0]["message"].as_str().unwrap_or("").contains("--dir"),
+        j["items"][0]["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("--dir"),
         "error message must explain how to declare --dir: {}",
         res.stdout
     );

@@ -32,14 +32,23 @@ fn piped_stdin_is_ignored_and_never_hangs_in_automation() {
     let (long_dir, leaf) = data::long_path(&dd, "pipe_long");
     let r2 = run_cli_with_piped_stdin(
         &cwd,
-        &["put", "--dir", "--format", "json", &sb.checked_arg(&long_dir)],
+        &[
+            "put",
+            "--dir",
+            "--format",
+            "json",
+            &sb.checked_arg(&long_dir),
+        ],
         b"y\ny\ny\n",
         Duration::from_secs(30),
     );
     assert_eq!(r2.exit_code, 3, "stdout={}", r2.stdout);
     assert_eq!(r2.json()["items"][0]["code"], "E_RECYCLE_REFUSED");
     assert!(r2.stderr.is_empty(), "stderr must be empty in json mode");
-    assert!(leaf.exists(), "piped 'y' must NEVER trigger permanent deletion");
+    assert!(
+        leaf.exists(),
+        "piped 'y' must NEVER trigger permanent deletion"
+    );
 }
 
 #[test]
@@ -50,26 +59,38 @@ fn json_mode_keeps_stderr_completely_empty_across_all_exit_codes() {
 
     // Exit 0 (dry-run planned)
     let f = data::plain_file(&dd, "ok.txt", "ok");
-    let r0 = run_cli(&cwd, &["put", "--dry-run", "--format", "json", &sb.checked_arg(&f)]);
+    let r0 = run_cli(
+        &cwd,
+        &["put", "--dry-run", "--format", "json", &sb.checked_arg(&f)],
+    );
     assert_eq!(r0.exit_code, 0);
     assert!(r0.stderr.is_empty(), "exit 0 stderr={:?}", r0.stderr);
     let _ = r0.json();
 
     // Exit 1 (parse error)
-    let r1 = run_cli(&cwd, &["put", "-rf", "--format", "json", &sb.checked_arg(&f)]);
+    let r1 = run_cli(
+        &cwd,
+        &["put", "-rf", "--format", "json", &sb.checked_arg(&f)],
+    );
     assert_eq!(r1.exit_code, 1);
     assert!(r1.stderr.is_empty(), "exit 1 stderr={:?}", r1.stderr);
     let _ = r1.json();
 
     // Exit 2 (blocked)
-    let r2 = run_cli(&cwd, &["put", "--dir", "--format", "json", &sb.checked_arg(&f)]);
+    let r2 = run_cli(
+        &cwd,
+        &["put", "--dir", "--format", "json", &sb.checked_arg(&f)],
+    );
     assert_eq!(r2.exit_code, 2);
     assert!(r2.stderr.is_empty(), "exit 2 stderr={:?}", r2.stderr);
     let _ = r2.json();
 
     // Exit 3 (failed — locked file)
     let lock = data::locked_file(&dd, "locked_err.txt");
-    let r3 = run_cli(&cwd, &["put", "--format", "json", &sb.checked_arg(&lock.path)]);
+    let r3 = run_cli(
+        &cwd,
+        &["put", "--format", "json", &sb.checked_arg(&lock.path)],
+    );
     assert_eq!(r3.exit_code, 3);
     assert!(r3.stderr.is_empty(), "exit 3 stderr={:?}", r3.stderr);
     let _ = r3.json();
@@ -113,7 +134,11 @@ fn invoked_from_pwsh_and_cmd_with_spaces_and_unicode_paths() {
     let out_cmd = Command::new("cmd.exe")
         .current_dir(&cwd)
         .arg("/C")
-        .raw_arg(format!("\"\"{}\" put --format json \"{}\"\"", bin_path(), arg_cmd))
+        .raw_arg(format!(
+            "\"\"{}\" put --format json \"{}\"\"",
+            bin_path(),
+            arg_cmd
+        ))
         .output()
         .expect("invoke via cmd.exe");
     assert_eq!(

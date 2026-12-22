@@ -114,6 +114,9 @@ fn multi_restore_is_all_or_nothing_when_second_target_is_occupied() {
     assert_eq!(rj["items"][0]["outcome"], "not_run");
     assert_eq!(rj["items"][1]["outcome"], "blocked");
     assert_eq!(rj["items"][1]["code"], "E_ORIGIN_OCCUPIED");
-    assert!(!f1.exists(), "all-or-nothing: first entry must NOT have been restored");
+    assert!(
+        !f1.exists(),
+        "all-or-nothing: first entry must NOT have been restored"
+    );
     assert_eq!(fs::read_to_string(&f2).unwrap(), "new occupant");
 }

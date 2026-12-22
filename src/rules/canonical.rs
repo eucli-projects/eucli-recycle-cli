@@ -12,11 +12,18 @@ pub fn os_path_to_compare_key(path: &Path) -> Option<String> {
         return None;
     }
     let drive = (bytes[0] as char).to_ascii_lowercase();
-    let segs: Vec<&str> = replaced[3..].split('\\').filter(|s| !s.is_empty()).collect();
+    let segs: Vec<&str> = replaced[3..]
+        .split('\\')
+        .filter(|s| !s.is_empty())
+        .collect();
     if segs.is_empty() {
         Some(format!("{}:\\", drive))
     } else {
-        Some(format!("{}:\\{}", drive, segs.join("\\").to_ascii_lowercase()))
+        Some(format!(
+            "{}:\\{}",
+            drive,
+            segs.join("\\").to_ascii_lowercase()
+        ))
     }
 }
 

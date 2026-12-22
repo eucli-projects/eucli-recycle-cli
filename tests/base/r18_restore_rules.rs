@@ -16,7 +16,10 @@ fn restores_recycled_file_and_directory_accurately() {
     let arg_f = sb.checked_arg(&f);
     let put_f = run_cli(&cwd, &["put", "--format", "json", &arg_f]);
     assert_eq!(put_f.exit_code, 0, "stdout={}", put_f.stdout);
-    let id_f = put_f.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let id_f = put_f.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
     assert!(!f.exists());
 
     let rest_f = run_cli(&cwd, &["restore", "--format", "json", &id_f]);
@@ -33,12 +36,20 @@ fn restores_recycled_file_and_directory_accurately() {
     let arg_d = sb.checked_arg(&d);
     let put_d = run_cli(&cwd, &["put", "--dir", "--format", "json", &arg_d]);
     assert_eq!(put_d.exit_code, 0, "stdout={}", put_d.stdout);
-    let id_d = put_d.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let id_d = put_d.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
     assert!(!d.exists());
 
     let rest_d = run_cli(&cwd, &["restore", "--format", "json", &id_d]);
     assert_eq!(rest_d.exit_code, 0, "stdout={}", rest_d.stdout);
-    assert!(d.join("level1").join("level2").join("level3").join("bottom.txt").exists());
+    assert!(d
+        .join("level1")
+        .join("level2")
+        .join("level3")
+        .join("bottom.txt")
+        .exists());
 }
 
 #[test]
@@ -66,7 +77,10 @@ fn rejects_restore_when_origin_parent_missing() {
 
     let put = run_cli(&cwd, &["put", "--format", "json", &arg]);
     assert_eq!(put.exit_code, 0);
-    let id = put.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let id = put.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
 
     // Remove the now-empty parent directory inside our sandbox
     fs::remove_dir(&sub).unwrap();
@@ -75,7 +89,10 @@ fn rejects_restore_when_origin_parent_missing() {
     assert_eq!(rest.exit_code, 2, "stdout={}", rest.stdout);
     assert_eq!(rest.json()["items"][0]["outcome"], "blocked");
     assert_eq!(rest.json()["items"][0]["code"], "E_ORIGIN_DIR_MISSING");
-    assert!(!sub.exists(), "restore must NOT recreate missing parent directory");
+    assert!(
+        !sub.exists(),
+        "restore must NOT recreate missing parent directory"
+    );
 }
 
 #[test]
@@ -89,7 +106,10 @@ fn rejects_restore_when_origin_occupied_and_never_overwrites() {
 
     let put = run_cli(&cwd, &["put", "--format", "json", &arg]);
     assert_eq!(put.exit_code, 0);
-    let id = put.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let id = put.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
 
     // Place a new file at the exact same original path
     fs::write(&f, b"new occupant do not overwrite").unwrap();

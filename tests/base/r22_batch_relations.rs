@@ -38,7 +38,10 @@ fn rejects_overlapping_parent_and_child_targets_in_either_order() {
     let a_child = sb.checked_arg(&child);
 
     // Parent then child
-    let r1 = run_cli(&cwd, &["put", "--dir", "--format", "json", &a_dir, &a_child]);
+    let r1 = run_cli(
+        &cwd,
+        &["put", "--dir", "--format", "json", &a_dir, &a_child],
+    );
     assert_eq!(r1.exit_code, 2, "stdout={}", r1.stdout);
     assert!(
         r1.json()["items"]
@@ -52,7 +55,10 @@ fn rejects_overlapping_parent_and_child_targets_in_either_order() {
     assert!(dir.exists() && child.exists());
 
     // Child then parent
-    let r2 = run_cli(&cwd, &["put", "--dir", "--format", "json", &a_child, &a_dir]);
+    let r2 = run_cli(
+        &cwd,
+        &["put", "--dir", "--format", "json", &a_child, &a_dir],
+    );
     assert_eq!(r2.exit_code, 2, "stdout={}", r2.stdout);
     assert!(
         r2.json()["items"]
@@ -91,7 +97,13 @@ fn rejects_duplicate_trash_ids_in_restore() {
 
     let res = run_cli(
         &cwd,
-        &["restore", "--format", "json", "abcdef0123456789", "ABCDEF0123456789"],
+        &[
+            "restore",
+            "--format",
+            "json",
+            "abcdef0123456789",
+            "ABCDEF0123456789",
+        ],
     );
     assert_eq!(res.exit_code, 2, "stdout={}", res.stdout);
     let j = res.json();

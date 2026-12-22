@@ -49,7 +49,10 @@ impl Blacklist {
         if is_same_key(key, &vol_bin_key) {
             return Err((
                 ErrorCode::EBlacklistTree,
-                format!("目标命中内置整片保护（卷回收站目录）：{}", target.normalized),
+                format!(
+                    "目标命中内置整片保护（卷回收站目录）：{}",
+                    target.normalized
+                ),
             ));
         }
         if is_strict_ancestor(&vol_bin_key, key) {

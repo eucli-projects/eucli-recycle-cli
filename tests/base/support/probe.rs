@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+#[cfg(windows)]
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};

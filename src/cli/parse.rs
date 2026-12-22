@@ -170,12 +170,19 @@ pub fn parse_args(args: &[String]) -> Result<ParsedCommand, ParseError> {
             command: "eucli-recycle".to_string(),
             format: format_hint,
             code: ErrorCode::EUnknownArg,
-            message: format!("不认识的子命令或参数：{}（仅支持 put、list、restore、help）", other),
+            message: format!(
+                "不认识的子命令或参数：{}（仅支持 put、list、restore、help）",
+                other
+            ),
         }),
     }
 }
 
-fn parse_format_value(cmd: &str, val: &str, hint: OutputFormat) -> Result<OutputFormat, ParseError> {
+fn parse_format_value(
+    cmd: &str,
+    val: &str,
+    hint: OutputFormat,
+) -> Result<OutputFormat, ParseError> {
     match val {
         "human" => Ok(OutputFormat::Human),
         "json" => Ok(OutputFormat::Json),
@@ -421,7 +428,11 @@ fn parse_list(args: &[String], hint: OutputFormat) -> Result<ParsedCommand, Pars
     }))
 }
 
-fn parse_time_bound(val: &str, end_of_day: bool, hint: OutputFormat) -> Result<DateTime<Local>, ParseError> {
+fn parse_time_bound(
+    val: &str,
+    end_of_day: bool,
+    hint: OutputFormat,
+) -> Result<DateTime<Local>, ParseError> {
     if let Ok(dt) = NaiveDateTime::parse_from_str(val, "%Y-%m-%dT%H:%M:%S") {
         return Local
             .from_local_datetime(&dt)
@@ -521,7 +532,11 @@ fn parse_restore(args: &[String], hint: OutputFormat) -> Result<ParsedCommand, P
             command: "restore".to_string(),
             format,
             code: ErrorCode::ETooManyTargets,
-            message: format!("条目标识数量为 {}，超过单次上限 {}", trash_ids.len(), MAX_TARGETS),
+            message: format!(
+                "条目标识数量为 {}，超过单次上限 {}",
+                trash_ids.len(),
+                MAX_TARGETS
+            ),
         });
     }
 

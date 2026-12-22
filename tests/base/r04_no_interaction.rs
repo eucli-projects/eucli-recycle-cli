@@ -26,7 +26,11 @@ fn all_commands_finish_within_timeout_without_interaction() {
     // 3. interactive-prone long path dir (historically popped up a GUI dialog)
     let (long_dir, _) = data::long_path(&sb.data_dir(), "no_dialog_long");
     let arg_long = sb.checked_arg(&long_dir);
-    let r4 = run_cli_with_timeout(&cwd, &["put", "--dir", "--format", "json", &arg_long], timeout);
+    let r4 = run_cli_with_timeout(
+        &cwd,
+        &["put", "--dir", "--format", "json", &arg_long],
+        timeout,
+    );
     assert_eq!(r4.exit_code, 3);
 
     // 4. list with limit

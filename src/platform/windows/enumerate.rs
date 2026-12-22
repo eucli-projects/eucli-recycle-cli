@@ -9,12 +9,14 @@ use windows::core::{GUID, PCWSTR};
 use windows::Win32::Foundation::{FILETIME, HWND, PROPERTYKEY, S_OK};
 use windows::Win32::Storage::FileSystem::FILE_ATTRIBUTE_DIRECTORY;
 use windows::Win32::System::Com::CoTaskMemFree;
-use windows::Win32::System::Variant::{VariantToFileTime, VariantToUInt32, VariantToUInt64, PSTF_UTC};
+use windows::Win32::System::Variant::{
+    VariantToFileTime, VariantToUInt32, VariantToUInt64, PSTF_UTC,
+};
 use windows::Win32::UI::Shell::Common::ITEMIDLIST;
 use windows::Win32::UI::Shell::{
-    FOLDERID_RecycleBinFolder, IShellFolder2, IShellItem, KF_FLAG_DEFAULT, SHCONTF_FOLDERS,
-    SHCONTF_INCLUDEHIDDEN, SHCONTF_NONFOLDERS, SHCreateItemWithParent, SHGetDesktopFolder,
-    SHGetKnownFolderIDList,
+    FOLDERID_RecycleBinFolder, IShellFolder2, IShellItem, SHCreateItemWithParent,
+    SHGetDesktopFolder, SHGetKnownFolderIDList, KF_FLAG_DEFAULT, SHCONTF_FOLDERS,
+    SHCONTF_INCLUDEHIDDEN, SHCONTF_NONFOLDERS,
 };
 
 const SCID_ORIGINAL_LOCATION: PROPERTYKEY = PROPERTYKEY {
@@ -27,7 +29,16 @@ const SCID_DATE_DELETED: PROPERTYKEY = PROPERTYKEY {
     pid: 3,
 };
 
+/// `System.FileName` (`{41CF5AE0-F75A-4806-BD87-59C7D9248EB9}`, PID 100):
+/// Always includes the file extension regardless of Explorer's `HideFileExt` setting.
 const PKEY_FILE_NAME: PROPERTYKEY = PROPERTYKEY {
+    fmtid: GUID::from_u128(0x41cf5ae0_f75a_4806_bd87_59c7d9248eb9),
+    pid: 100,
+};
+
+/// `System.ItemNameDisplay` (`{B725F130-47EF-101A-A5F1-02608C9EEBAC}`, PID 10):
+/// Fallback display name when `System.FileName` is unavailable.
+const PKEY_ITEM_NAME_DISPLAY: PROPERTYKEY = PROPERTYKEY {
     fmtid: GUID::from_u128(0xb725f130_47ef_101a_a5f1_02608c9eebac),
     pid: 10,
 };
@@ -137,12 +148,25 @@ fn read_pidl_kind(rb_folder: &IShellFolder2, pidl: *const ITEMIDLIST) -> EntryKi
     }
 }
 
+fn read_pidl_file_name(rb_folder: &IShellFolder2, pidl: *const ITEMIDLIST) -> Option<String> {
+    unsafe {
+        if let Ok(v) = rb_folder.GetDetailsEx(pidl, &PKEY_FILE_NAME) {
+            let s = v.to_string();
+            if !s.is_empty() {
+                return Some(s);
+            }
+        }
+        rb_folder
+            .GetDetailsEx(pidl, &PKEY_ITEM_NAME_DISPLAY)
+            .ok()
+            .map(|v| v.to_string())
+            .filter(|s| !s.is_empty())
+    }
+}
+
 fn read_pidl_entry(rb_folder: &IShellFolder2, pidl: *const ITEMIDLIST) -> Option<TrashEntry> {
     unsafe {
-        let name = rb_folder
-            .GetDetailsEx(pidl, &PKEY_FILE_NAME)
-            .ok()
-            .map(|v| v.to_string())?;
+        let name = read_pidl_file_name(rb_folder, pidl)?;
         let original_parent = rb_folder
             .GetDetailsEx(pidl, &SCID_ORIGINAL_LOCATION)
             .ok()
@@ -259,10 +283,8 @@ pub fn enumerate_recycle_bin(filter: &ListFilter) -> Result<Vec<TrashEntry>, Pla
             for &pidl in &batch[..fetched as usize] {
                 // Fast pre-filtering on filename when --name is given
                 if let Some(ref name_sub) = filter.name_substr {
-                    let matches_name = rb_folder
-                        .GetDetailsEx(pidl, &PKEY_FILE_NAME)
-                        .ok()
-                        .map(|v| v.to_string().contains(name_sub.as_str()))
+                    let matches_name = read_pidl_file_name(&rb_folder, pidl)
+                        .map(|n| n.contains(name_sub.as_str()))
                         .unwrap_or(false);
                     if !matches_name {
                         CoTaskMemFree(Some(pidl as *const _));
@@ -319,7 +341,9 @@ pub fn enumerate_recycle_bin(filter: &ListFilter) -> Result<Vec<TrashEntry>, Pla
 
 /// Finds all Shell items inside Recycle Bin whose computed `trash_id` equals `target_id`.
 /// Used by `restore` to obtain the live `IShellItem` inside `FOLDERID_RecycleBinFolder`.
-pub fn find_shell_items_by_trash_id(target_id: &str) -> Result<Vec<(TrashEntry, IShellItem)>, PlatformError> {
+pub fn find_shell_items_by_trash_id(
+    target_id: &str,
+) -> Result<Vec<(TrashEntry, IShellItem)>, PlatformError> {
     let target_lower = target_id.to_ascii_lowercase();
     let rb_folder = open_recycle_bin_folder()?;
     let mut matches = Vec::new();
@@ -352,7 +376,9 @@ pub fn find_shell_items_by_trash_id(target_id: &str) -> Result<Vec<(TrashEntry, 
             for &pidl in &batch[..fetched as usize] {
                 if let Some(entry) = read_pidl_entry(&rb_folder, pidl) {
                     if entry.trash_id == target_lower {
-                        if let Ok(item) = SHCreateItemWithParent::<_, IShellItem>(None, &rb_folder, pidl) {
+                        if let Ok(item) =
+                            SHCreateItemWithParent::<_, IShellItem>(None, &rb_folder, pidl)
+                        {
                             matches.push((entry, item));
                         }
                     }

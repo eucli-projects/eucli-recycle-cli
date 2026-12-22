@@ -5,11 +5,17 @@ use support::probe::{all_src_rs_files, workspace_root};
 
 #[test]
 fn cargo_toml_has_no_third_party_trash_dependencies() {
-    let cargo_toml = fs::read_to_string(workspace_root().join("Cargo.toml"))
-        .expect("read Cargo.toml");
+    let cargo_toml =
+        fs::read_to_string(workspace_root().join("Cargo.toml")).expect("read Cargo.toml");
     let parsed: toml::Value = toml::from_str(&cargo_toml).expect("parse Cargo.toml");
 
-    let forbidden_crates = ["trash", "trash-rs", "trash-cli", "trash_cli", "winapi-trash"];
+    let forbidden_crates = [
+        "trash",
+        "trash-rs",
+        "trash-cli",
+        "trash_cli",
+        "winapi-trash",
+    ];
 
     let check_table = |table: Option<&toml::map::Map<String, toml::Value>>| {
         if let Some(deps) = table {

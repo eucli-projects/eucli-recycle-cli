@@ -19,11 +19,22 @@ fn directory_with_300_small_files_put_and_restore_lossless() {
     let arg = sb.checked_arg(&dir);
 
     let put = run_cli(&cwd, &["put", "--dir", "--format", "json", &arg]);
-    assert_eq!(put.exit_code, 0, "stdout={} stderr={}", put.stdout, put.stderr);
+    assert_eq!(
+        put.exit_code, 0,
+        "stdout={} stderr={}",
+        put.stdout, put.stderr
+    );
     assert!(!dir.exists(), "300-file dir should be recycled");
-    let tid = put.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let tid = put.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
 
-    let rest = run_cli_with_timeout(&cwd, &["restore", "--format", "json", &tid], BIN_SCAN_TIMEOUT);
+    let rest = run_cli_with_timeout(
+        &cwd,
+        &["restore", "--format", "json", &tid],
+        BIN_SCAN_TIMEOUT,
+    );
     assert_eq!(rest.exit_code, 0, "stdout={}", rest.stdout);
     assert!(dir.exists());
 
@@ -48,11 +59,22 @@ fn large_file_20mib_put_and_restore_preserves_size() {
     let arg = sb.checked_arg(&big);
 
     let put = run_cli(&cwd, &["put", "--format", "json", &arg]);
-    assert_eq!(put.exit_code, 0, "stdout={} stderr={}", put.stdout, put.stderr);
+    assert_eq!(
+        put.exit_code, 0,
+        "stdout={} stderr={}",
+        put.stdout, put.stderr
+    );
     assert!(!big.exists());
-    let tid = put.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let tid = put.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
 
-    let rest = run_cli_with_timeout(&cwd, &["restore", "--format", "json", &tid], BIN_SCAN_TIMEOUT);
+    let rest = run_cli_with_timeout(
+        &cwd,
+        &["restore", "--format", "json", &tid],
+        BIN_SCAN_TIMEOUT,
+    );
     assert_eq!(rest.exit_code, 0, "stdout={}", rest.stdout);
     let meta = fs::metadata(&big).expect("restored large file metadata");
     assert_eq!(meta.len(), size_bytes);
@@ -71,9 +93,16 @@ fn moderate_deep_tree_put_and_restore() {
     let put = run_cli(&cwd, &["put", "--dir", "--format", "json", &arg]);
     assert_eq!(put.exit_code, 0, "stdout={}", put.stdout);
     assert!(!tree.exists());
-    let tid = put.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let tid = put.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
 
-    let rest = run_cli_with_timeout(&cwd, &["restore", "--format", "json", &tid], BIN_SCAN_TIMEOUT);
+    let rest = run_cli_with_timeout(
+        &cwd,
+        &["restore", "--format", "json", &tid],
+        BIN_SCAN_TIMEOUT,
+    );
     assert_eq!(rest.exit_code, 0, "stdout={}", rest.stdout);
 
     let mut cur = tree.clone();

@@ -29,14 +29,29 @@ fn cross_volume_d_drive_file_and_dir_roundtrip_if_available() {
     let f = data::plain_file(&dd, "d_file.txt", "hello from D drive");
     let arg_f = sb.checked_arg(&f);
     let put_f = run_cli(&cwd, &["put", "--format", "json", &arg_f]);
-    assert_eq!(put_f.exit_code, 0, "stdout={} stderr={}", put_f.stdout, put_f.stderr);
+    assert_eq!(
+        put_f.exit_code, 0,
+        "stdout={} stderr={}",
+        put_f.stdout, put_f.stderr
+    );
     assert!(!f.exists());
-    let id_f = put_f.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let id_f = put_f.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
 
     let dd_s = dd.to_string_lossy().to_string();
     let list_f = run_cli_with_timeout(
         &cwd,
-        &["list", "--from", &dd_s, "--name", "d_file.txt", "--format", "json"],
+        &[
+            "list",
+            "--from",
+            &dd_s,
+            "--name",
+            "d_file.txt",
+            "--format",
+            "json",
+        ],
         BIN_SCAN_TIMEOUT,
     );
     assert_eq!(list_f.exit_code, 0);
@@ -50,7 +65,11 @@ fn cross_volume_d_drive_file_and_dir_roundtrip_if_available() {
         list_f.stdout
     );
 
-    let rest_f = run_cli_with_timeout(&cwd, &["restore", "--format", "json", &id_f], BIN_SCAN_TIMEOUT);
+    let rest_f = run_cli_with_timeout(
+        &cwd,
+        &["restore", "--format", "json", &id_f],
+        BIN_SCAN_TIMEOUT,
+    );
     assert_eq!(rest_f.exit_code, 0, "stdout={}", rest_f.stdout);
     assert_eq!(fs::read_to_string(&f).unwrap(), "hello from D drive");
 
@@ -60,11 +79,23 @@ fn cross_volume_d_drive_file_and_dir_roundtrip_if_available() {
     let put_d = run_cli(&cwd, &["put", "--dir", "--format", "json", &arg_d]);
     assert_eq!(put_d.exit_code, 0, "stdout={}", put_d.stdout);
     assert!(!d.exists());
-    let id_d = put_d.json()["items"][0]["trash_id"].as_str().unwrap().to_string();
+    let id_d = put_d.json()["items"][0]["trash_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
 
-    let rest_d = run_cli_with_timeout(&cwd, &["restore", "--format", "json", &id_d], BIN_SCAN_TIMEOUT);
+    let rest_d = run_cli_with_timeout(
+        &cwd,
+        &["restore", "--format", "json", &id_d],
+        BIN_SCAN_TIMEOUT,
+    );
     assert_eq!(rest_d.exit_code, 0, "stdout={}", rest_d.stdout);
-    assert!(d.join("level1").join("level2").join("level3").join("bottom.txt").exists());
+    assert!(d
+        .join("level1")
+        .join("level2")
+        .join("level3")
+        .join("bottom.txt")
+        .exists());
 
     drop(sb);
     let _ = fs::remove_dir(&d_base); // removes base folder if empty
@@ -89,7 +120,11 @@ fn recycling_directory_containing_symlinks_never_touches_external_targets() {
 
     let arg = sb.checked_arg(&container);
     let put = run_cli(&cwd, &["put", "--dir", "--format", "json", &arg]);
-    assert_eq!(put.exit_code, 0, "stdout={} stderr={}", put.stdout, put.stderr);
+    assert_eq!(
+        put.exit_code, 0,
+        "stdout={} stderr={}",
+        put.stdout, put.stderr
+    );
     assert!(!container.exists(), "container dir should be recycled");
 
     assert_eq!(
@@ -98,7 +133,12 @@ fn recycling_directory_containing_symlinks_never_touches_external_targets() {
         "external file linked from inside recycled dir must remain intact"
     );
     assert!(
-        ext_dir.join("level1").join("level2").join("level3").join("bottom.txt").exists(),
+        ext_dir
+            .join("level1")
+            .join("level2")
+            .join("level3")
+            .join("bottom.txt")
+            .exists(),
         "external dir linked via junction inside recycled dir must remain intact"
     );
 }
@@ -110,8 +150,8 @@ fn symlink_pointing_into_protected_tree_can_be_recycled_without_affecting_protec
     let cwd = sb.work_dir();
 
     let protected = data::nested_dir(&dd, "protected_real_dir");
-    let link = data::symlink_dir(&dd, "shortcut_to_protected", &protected)
-        .expect("create symlink_dir");
+    let link =
+        data::symlink_dir(&dd, "shortcut_to_protected", &protected).expect("create symlink_dir");
 
     let cfg = sb.path().join("prot.toml");
     let cfg_body = format!(
@@ -124,10 +164,20 @@ fn symlink_pointing_into_protected_tree_can_be_recycled_without_affecting_protec
     // Link itself is NOT inside protected tree; recycling the link removes only the link
     let put = run_cli(
         &cwd,
-        &["put", "--config", &cfg_s, "--format", "json", &sb.checked_arg(&link)],
+        &[
+            "put",
+            "--config",
+            &cfg_s,
+            "--format",
+            "json",
+            &sb.checked_arg(&link),
+        ],
     );
     assert_eq!(put.exit_code, 0, "stdout={}", put.stdout);
-    assert!(link.symlink_metadata().is_err(), "symlink itself should be recycled");
+    assert!(
+        link.symlink_metadata().is_err(),
+        "symlink itself should be recycled"
+    );
     assert!(
         protected.join("top.txt").exists(),
         "protected target directory must remain completely untouched"

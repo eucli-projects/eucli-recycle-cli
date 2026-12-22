@@ -46,7 +46,13 @@ fn output_is_deterministic_across_cwd_and_environment_variables() {
 
     // --help and --version are byte-for-byte identical regardless of env
     let h1 = run_cli_with_options(&cwd_a, &["--help"], DEFAULT_TIMEOUT, &[], true);
-    let h2 = run_cli_with_options(&cwd_b, &["--help"], DEFAULT_TIMEOUT, &[("LANG", "en_US")], false);
+    let h2 = run_cli_with_options(
+        &cwd_b,
+        &["--help"],
+        DEFAULT_TIMEOUT,
+        &[("LANG", "en_US")],
+        false,
+    );
     assert_eq!(h1.stdout, h2.stdout);
     assert_eq!(h1.exit_code, h2.exit_code);
 
@@ -69,7 +75,11 @@ fn handles_weird_utf8_and_special_filenames_cleanly() {
     }
 
     let res = run_cli(&cwd, &args);
-    assert_eq!(res.exit_code, 0, "stdout={} stderr={}", res.stdout, res.stderr);
+    assert_eq!(
+        res.exit_code, 0,
+        "stdout={} stderr={}",
+        res.stdout, res.stderr
+    );
     let j = res.json();
     assert_eq!(j["summary"]["succeeded"], files.len() as u64);
     for f in &files {

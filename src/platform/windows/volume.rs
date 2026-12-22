@@ -18,7 +18,10 @@ use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::UI::Shell::{FOLDERID_RoamingAppData, SHGetKnownFolderPath, KF_FLAG_DEFAULT};
 
 pub fn to_wide_null(s: &str) -> Vec<u16> {
-    OsStr::new(s).encode_wide().chain(std::iter::once(0)).collect()
+    OsStr::new(s)
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect()
 }
 
 /// Converts a normalized drive path to an extended-length wide path ONLY when needed (>240 UTF-16 units)
@@ -40,7 +43,9 @@ pub fn probe_target(path: &str) -> TargetProbeResult {
         let err = unsafe { GetLastError() };
         return match err {
             ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND => TargetProbeResult::NotFound,
-            ERROR_ACCESS_DENIED => TargetProbeResult::AccessDenied(format!("Win32 错误码 {}", err.0)),
+            ERROR_ACCESS_DENIED => {
+                TargetProbeResult::AccessDenied(format!("Win32 错误码 {}", err.0))
+            }
             ERROR_SHARING_VIOLATION => {
                 // Object exists even if sharing violation occurred on attributes query
                 TargetProbeResult::Found {
@@ -56,7 +61,10 @@ pub fn probe_target(path: &str) -> TargetProbeResult {
                     },
                 }
             }
-            _ => TargetProbeResult::SystemError(format!("GetFileAttributesW 失败，Win32 错误码 {}", err.0)),
+            _ => TargetProbeResult::SystemError(format!(
+                "GetFileAttributesW 失败，Win32 错误码 {}",
+                err.0
+            )),
         };
     }
 

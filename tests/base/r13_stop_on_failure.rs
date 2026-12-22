@@ -29,7 +29,10 @@ fn stops_immediately_on_execution_failure_without_rollback() {
 
     assert_eq!(j["items"][0]["outcome"], "succeeded");
     assert_eq!(j["items"][0]["code"], "E_OK");
-    assert!(!f1.exists(), "first file should remain in recycle bin (no rollback)");
+    assert!(
+        !f1.exists(),
+        "first file should remain in recycle bin (no rollback)"
+    );
 
     assert_eq!(j["items"][1]["outcome"], "failed");
     assert_eq!(j["items"][1]["code"], "E_IN_USE");
@@ -37,7 +40,10 @@ fn stops_immediately_on_execution_failure_without_rollback() {
 
     assert_eq!(j["items"][2]["outcome"], "not_run");
     assert_eq!(j["items"][2]["code"], "E_STOPPED");
-    assert!(f3.exists(), "R13 violation: third file must not have been executed");
+    assert!(
+        f3.exists(),
+        "R13 violation: third file must not have been executed"
+    );
 
     drop(lock_guard);
 }

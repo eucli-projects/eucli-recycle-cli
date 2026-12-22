@@ -20,7 +20,14 @@ fn static_platform_layer_never_touches_recycle_bin_directory_directly() {
         }
 
         // 2. No source file anywhere may craft or parse $I / $R recycle bin files
-        for pat in ["\"$i", "\"$r", "\\$i", "\\$r", "format!(\"$i", "format!(\"$r"] {
+        for pat in [
+            "\"$i",
+            "\"$r",
+            "\\$i",
+            "\\$r",
+            "format!(\"$i",
+            "format!(\"$r",
+        ] {
             assert!(
                 !lower.contains(pat),
                 "R24 violation: direct `$I`/`$R` recycle bin metadata access `{}` in {}",
@@ -31,10 +38,19 @@ fn static_platform_layer_never_touches_recycle_bin_directory_directly() {
     }
 
     // 3. rules/blacklist.rs must be pure path matching with zero filesystem I/O
-    let blacklist_rs = workspace_root().join("src").join("rules").join("blacklist.rs");
+    let blacklist_rs = workspace_root()
+        .join("src")
+        .join("rules")
+        .join("blacklist.rs");
     if blacklist_rs.exists() {
         let content = fs::read_to_string(&blacklist_rs).expect("read blacklist.rs");
-        for io_pat in ["File::open", "File::create", "fs::read", "fs::write", "CreateFileW"] {
+        for io_pat in [
+            "File::open",
+            "File::create",
+            "fs::read",
+            "fs::write",
+            "CreateFileW",
+        ] {
             assert!(
                 !content.contains(io_pat),
                 "R24 violation: filesystem I/O `{}` inside blacklist.rs",

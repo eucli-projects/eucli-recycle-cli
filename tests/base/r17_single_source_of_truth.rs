@@ -37,7 +37,10 @@ fn human_and_json_outputs_match_for_dry_run_and_blocked_batches() {
     for (ji, hi) in j_items.iter().zip(h_items.iter()) {
         assert_eq!(ji["outcome"].as_str().unwrap(), hi.outcome);
         if hi.outcome == "blocked" || hi.outcome == "failed" {
-            assert_eq!(ji["code"].as_str().unwrap(), hi.code.as_deref().unwrap_or(""));
+            assert_eq!(
+                ji["code"].as_str().unwrap(),
+                hi.code.as_deref().unwrap_or("")
+            );
         }
     }
 
