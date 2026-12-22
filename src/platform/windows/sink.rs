@@ -29,6 +29,12 @@ impl RecycleProgressSink {
     }
 }
 
+impl Default for RecycleProgressSink {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 fn item_parsing_name(item: &IShellItem) -> Option<String> {
     unsafe {
         let pwstr: PWSTR = item.GetDisplayName(SIGDN_DESKTOPABSOLUTEPARSING).ok()?;
