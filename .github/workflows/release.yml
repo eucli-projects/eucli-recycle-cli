@@ -39,7 +39,7 @@ jobs:
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2
         with:
-          key: release-windows-x86_64
+          shared-key: rust-windows-x86_64
 
       - name: Check formatting
         run: cargo fmt --all -- --check
