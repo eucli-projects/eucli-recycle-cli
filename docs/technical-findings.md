@@ -1,6 +1,6 @@
-> 归属：[eucli-recycle 总入口](../README.md) · [实现规格说明](../SPEC.md)
+> 归属：[文档总索引](./README.md) · [eucli-recycle 总入口](../README.md) · [实现规格说明](./spec.md)
 
-# 技术假设实测结论（SPEC.md 7.3 节 V1–V8）
+# 技术假设实测结论（docs/spec.md 7.3 节 V1–V8）
 
 - 测试日期：2026-11-23
 - 测试环境：Windows 10/11 x64，Rust 1.90.0 (`x86_64-pc-windows-msvc`)，`windows = "0.61.3"`

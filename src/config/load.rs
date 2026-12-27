@@ -192,7 +192,7 @@ fn builtin_hard_protections() -> (Vec<String>, Vec<String>) {
         r"c:\programdata".to_string(),
     ];
 
-    // C:\Users\<current_user>\AppData (derived via Windows Known Folders, never env vars)
+    // Current user's AppData root (derived via Windows Known Folders, never env vars)
     if let Some(appdata_dir) = platform::user_appdata_root() {
         if let Some(key) = os_path_to_compare_key(&appdata_dir) {
             push_unique(&mut builtin_tree, key);
