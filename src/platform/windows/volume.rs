@@ -159,7 +159,7 @@ fn known_roaming_appdata() -> Option<PathBuf> {
     }
 }
 
-/// Returns `C:\Users\<current_user>\AppData` via Known Folder API (Section 6.2).
+/// Returns the current user's AppData root directory via Known Folder API (Section 6.2).
 pub fn user_appdata_root() -> Option<PathBuf> {
     known_roaming_appdata().and_then(|p| p.parent().map(|pp| pp.to_path_buf()))
 }

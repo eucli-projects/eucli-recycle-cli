@@ -29,8 +29,8 @@ fn rejects_all_twelve_ambiguous_forms_and_reserved_names() {
         // 6. UNC path
         (r"\\server\share\a", "E_UNC_UNSUPPORTED"),
         // 7. dot / dotdot segments
-        (r"E:\dev\.\a", "E_DOT_COMPONENT"),
-        (r"E:\dev\..", "E_DOT_COMPONENT"),
+        (r"E:\work\.\a", "E_DOT_COMPONENT"),
+        (r"E:\work\..", "E_DOT_COMPONENT"),
         // 8. trailing dot or space in a segment
         (r"E:\dev.", "E_TRAILING_DOT_SPACE"),
         (r"E:\dev ", "E_TRAILING_DOT_SPACE"),

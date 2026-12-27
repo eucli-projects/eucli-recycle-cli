@@ -57,7 +57,7 @@ fn recycle_bin_count_is_non_decreasing() {
     assert_eq!(after_res.exit_code, 0);
     let after_count = after_res.json()["summary"]["total"].as_u64().unwrap();
     assert!(
-        after_count >= before_count + 1,
+        after_count > before_count,
         "recycle bin count must not decrease: before={}, after={}",
         before_count,
         after_count

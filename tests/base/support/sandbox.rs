@@ -87,9 +87,7 @@ fn clear_readonly_recursive(path: &Path) {
             return;
         }
         if meta.permissions().readonly() {
-            let mut perms = meta.permissions();
-            perms.set_readonly(false);
-            let _ = fs::set_permissions(path, perms);
+            clear_readonly_attr(path, &meta);
         }
         if meta.is_dir() {
             if let Ok(entries) = fs::read_dir(path) {
@@ -100,6 +98,40 @@ fn clear_readonly_recursive(path: &Path) {
         }
     }
 }
+
+#[cfg(windows)]
+fn clear_readonly_attr(path: &Path, _meta: &fs::Metadata) {
+    use std::os::windows::ffi::OsStrExt;
+    use windows::core::PCWSTR;
+    use windows::Win32::Storage::FileSystem::{
+        GetFileAttributesW, SetFileAttributesW, FILE_ATTRIBUTE_READONLY, FILE_FLAGS_AND_ATTRIBUTES,
+        INVALID_FILE_ATTRIBUTES,
+    };
+
+    let wide: Vec<u16> = path
+        .as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    let attrs = unsafe { GetFileAttributesW(PCWSTR(wide.as_ptr())) };
+    if attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_READONLY.0) != 0 {
+        let cleared = FILE_FLAGS_AND_ATTRIBUTES(attrs & !FILE_ATTRIBUTE_READONLY.0);
+        let _ = unsafe { SetFileAttributesW(PCWSTR(wide.as_ptr()), cleared) };
+    }
+}
+
+#[cfg(unix)]
+fn clear_readonly_attr(path: &Path, meta: &fs::Metadata) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let mut perms = meta.permissions();
+    let mode = perms.mode() | 0o200;
+    perms.set_mode(mode);
+    let _ = fs::set_permissions(path, perms);
+}
+
+#[cfg(not(any(windows, unix)))]
+fn clear_readonly_attr(_path: &Path, _meta: &fs::Metadata) {}
 
 fn sanitize(s: &str) -> String {
     s.chars()

@@ -1,4 +1,4 @@
-> 归属：[eucli-recycle 总入口](README.md)
+> 归属：[文档总索引](./README.md) · [eucli-recycle 总入口](../README.md)
 
 # eucli-recycle 实现规格说明
 

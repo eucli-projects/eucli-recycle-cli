@@ -5,7 +5,7 @@
   "versionSource": "Cargo.toml",
   "package": {
     "windowsExecutable": "eucli-recycle.exe",
-    "include": ["README.md", "SPEC.md"]
+    "include": ["README.md", "docs/spec.md"]
   },
   "verify": {
     "versionArgs": ["--version"]
